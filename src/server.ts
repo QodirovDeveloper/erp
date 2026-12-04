@@ -4,8 +4,12 @@ import { Routes } from "./routes/index.ts";
 import cors from "cors";
 import type { IERROR } from "./types/error.type.ts";
 import { seedSuperAdmin } from "./seeds/employee.seeds.ts";
+import cookieParser from "cookie-parser";
+
 const app = express();
 const PORT = process.env.PORT ? Number(process.env.PORT) : 3000;
+
+app.use(cookieParser());
 app.use(
   cors({
     origin: "http://localhost:5432",
@@ -14,18 +18,46 @@ app.use(
 );
 app.use(express.json());
 app.use("/api", Routes());
-app.use((err: IERROR, req: Request, res: Response, next: NextFunction) => {
-  if (err.status_code >= 500) {
-    res.statusCode = err.status_code;
-    return res.json({
-      message: "INTERVAL SERVER ERROR",
-    });
-  }
-  res.statusCode = err.status_code;
-  //@ts-ignore
-  delete err.status_code;
-  res.json(err);
-});
+
+app.use(
+  (
+    err: Partial<IERROR> & { status?: number; type?: string; message?: string },
+    _req: Request,
+    res: Response,
+    _next: NextFunction,
+  ) => {
+    if (
+      err.type === "entity.parse.failed" ||
+      (err instanceof SyntaxError && (err as { status?: number }).status === 400)
+    ) {
+      return res.status(400).json({
+        status: false,
+        error: {
+          message: "JSON formati noto'g'ri",
+        },
+      });
+    }
+
+    const statusCode =
+      typeof err.status_code === "number" ? err.status_code : 500;
+
+    if (statusCode >= 500) {
+      if (statusCode === 500 && !err.status_code) {
+        console.error("Unhandled error:", err);
+      }
+      return res.status(statusCode).json({
+        status: false,
+        error: {
+          message: "INTERNAL SERVER ERROR",
+        },
+      });
+    }
+
+    const body = { ...err };
+    delete body.status_code;
+    return res.status(statusCode).json(body);
+  },
+);
 
 async function bootstrap() {
   await seedSuperAdmin();

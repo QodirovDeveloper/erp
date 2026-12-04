@@ -1,5 +1,10 @@
 import type { NextFunction, Request, Response } from "express";
 import { AuthEmployeesService } from "../services/auth.employees.service.ts";
+import {
+  accessCookieOptions,
+  clearCookieOptions,
+  refreshCookieOptions,
+} from "../utils/cookie.options.ts";
 
 export class AuthEmployeesController {
   private readonly authEmployessService = new AuthEmployeesService();
@@ -20,7 +25,11 @@ export class AuthEmployeesController {
     try {
       const body = req.body;
       const response = await this.authEmployessService.loginService(body);
-      res.status(200).json({ status: true, message: "success", data: response });
+      res.cookie("access_token", response.accessToken, accessCookieOptions);
+      res.cookie("refresh_token", response.refreshToken, refreshCookieOptions);
+      res
+        .status(200)
+        .json({ status: true, message: "success", data: response });
     } catch (error) {
       next(error);
     }
@@ -28,7 +37,9 @@ export class AuthEmployeesController {
 
   logout = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      res.status(200).json({ message: "Employee logout" });
+      res.clearCookie("access_token", clearCookieOptions);
+      res.clearCookie("refresh_token", clearCookieOptions);
+      res.status(200).json({ status: true, message: "Employee logout" });
     } catch (error) {
       next(error);
     }

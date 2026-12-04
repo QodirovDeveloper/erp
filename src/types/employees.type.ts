@@ -5,7 +5,8 @@ export type EmployeeRole =
   | "SALES_MANAGER"
   | "TEACHER"
   | "ASSISTANT"
-  | "ACCOUNTANT";
+  | "ACCOUNTANT"
+  | "DEVELOPER";
 
 export type EmployeeSalaryType = "FIXED" | "PERCENTAGE" | "PER_HOUR" | "HYBRID";
 

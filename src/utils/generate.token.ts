@@ -7,6 +7,10 @@ export interface ITokenPayload {
   role: string;
 }
 
+export function verifyToken(token: string, secret_key: string) {
+  return jwt.verify(token, secret_key);
+}
+
 function getAccessSecret(): string {
   const secret = process.env["JWT_ACCESS_SECRET"];
   if (!secret) {

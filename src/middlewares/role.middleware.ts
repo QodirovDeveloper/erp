@@ -1,22 +1,23 @@
 import type { NextFunction, Request, Response } from "express";
-import type { EmployeeRole } from "../types/employees.type.ts";
+import { allowedCreateEmployeRoles } from "../config/roles.ts";
 import { createHttpError } from "../utils/http-error.ts";
 
 /**
  * Restricts route access to authenticated users holding one of the allowed roles.
  */
 export const roleMiddleware = (
-  ...allowedRoles: Array<EmployeeRole | EmployeeRole[]>
+  ...allowedRoles: Array<string | readonly string[]>
 ) => {
   const roles = allowedRoles.flat();
 
   return (req: Request, _res: Response, next: NextFunction): void => {
-    if (!req.user) {
+    const role = req.user?.role ?? req.userRole;
+    if (!role) {
       next(createHttpError(401, "Avtorizatsiyadan o'tilmagan"));
       return;
     }
 
-    if (!roles.includes(req.user.role)) {
+    if (!roles.includes(role)) {
       next(
         createHttpError(
           403,
@@ -29,5 +30,7 @@ export const roleMiddleware = (
     next();
   };
 };
+
+export const RoleMiddleware = roleMiddleware(allowedCreateEmployeRoles);
 
 export default roleMiddleware;

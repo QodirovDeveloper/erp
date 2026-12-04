@@ -59,7 +59,7 @@ model Employee {
   updatedAt      temporal.UpdatedAt            @default(now()) @map("updated_at")
   deletedAt      DateTime?                     @map("deleted_at")
 
-  @@check(expression: sql`role IN ('SUPER_ADMIN', 'BRANCH_MANAGER', 'ADMIN', 'SALES_MANAGER', 'TEACHER', 'ASSISTANT', 'ACCOUNTANT')`, name: "employees_role_allowed")
+  @@check(expression: sql`role IN ('SUPER_ADMIN', 'BRANCH_MANAGER', 'ADMIN', 'SALES_MANAGER', 'TEACHER', 'ASSISTANT', 'ACCOUNTANT','DEVELOPER')`, name: "employees_role_allowed")
   @@check(expression: sql`salary_type IN ('FIXED', 'PERCENTAGE', 'PER_HOUR', 'HYBRID')`, name: "employees_salary_type_allowed")
   @@check(expression: sql`percentage_rate >= 0 AND percentage_rate <= 100`, name: "employees_percentage_rate_range")
   @@check(expression: sql`status IN ('ACTIVE', 'BLOCKED')`, name: "employees_status_allowed")

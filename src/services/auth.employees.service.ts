@@ -4,29 +4,50 @@ import { db } from "../prisma/db.ts";
 import { generateUsername } from "../utils/generate.username.ts";
 import { generatePassword } from "../utils/generate.password.ts";
 import { generateTokens } from "../utils/generate.token.ts";
+
 export class AuthEmployeesService {
   async registerService(data: IEmployee) {
-    const username = data.email;
-    try {
-      const employee = await db.orm.public.Employee.where({ username }).first();
-      if (!employee) {
-        const user = generateUsername();
-        const password = generatePassword();
-        const hashedPassword = await bcrypt.hash(password, 12);
-        const payload = {
-          ...data,
-          username: user,
-          password: hashedPassword,
+    if (data.email) {
+      const existingByEmail = await db.orm.public.Employee.where({
+        email: data.email,
+      }).first();
+
+      if (existingByEmail) {
+        throw {
+          status: false,
+          status_code: 409,
+          error: {
+            message: "Bunday email bilan employee tizimda mavjud",
+          },
         };
-        const res = (await db.orm.public.Employee.create(payload)).id;
-        return res;
       }
+    }
+
+    let username = generateUsername();
+    while (await db.orm.public.Employee.where({ username }).first()) {
+      username = generateUsername();
+    }
+
+    const password = generatePassword();
+    const hashedPassword = await bcrypt.hash(password, 12);
+    console.log(username, password);
+    const payload = {
+      ...data,
+      username,
+      password: hashedPassword,
+    };
+
+    try {
+      const created = await db.orm.public.Employee.create(payload);
+      return created.id;
     } catch (error) {
+      console.error("Employee create error:", error);
       throw {
         status: false,
-        status_code: 401,
+        status_code: 400,
         error: {
-          message: "Bunday employee tizimda mavjud",
+          message: "Employee yaratishda xatolik yuz berdi",
+          details: error instanceof Error ? error.message : String(error),
         },
       };
     }

@@ -703,8 +703,8 @@
                   "prefix": "employees_percentage_rate_range"
                 },
                 {
-                  "expression": "role IN ('SUPER_ADMIN', 'BRANCH_MANAGER', 'ADMIN', 'SALES_MANAGER', 'TEACHER', 'ASSISTANT', 'ACCOUNTANT')",
-                  "name": "employees_role_allowed_096be3eb",
+                  "expression": "role IN ('SUPER_ADMIN', 'BRANCH_MANAGER', 'ADMIN', 'SALES_MANAGER', 'TEACHER', 'ASSISTANT', 'ACCOUNTANT','DEVELOPER')",
+                  "name": "employees_role_allowed_4faebc36",
                   "prefix": "employees_role_allowed"
                 },
                 {
@@ -1058,7 +1058,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "793db69715bfb17c15a99bec8d08ef1c28485b01f7c62fa7fd5a482c8ee038db"
+    "storageHash": "d69313980aacb36e2a33d4bc4543dc51a1a7e24e2f0176e79d442405cae9782c"
   },
   "execution": {
     "executionHash": "9afa6d8625f814fd112ab490a8f0a259fcb4f6ef7539fc682a4855aa5f0807fb",

@@ -5,9 +5,30 @@ import type { EmployeeRole } from "../types/employees.type.ts";
 import { verifyAccessToken, type ITokenPayload } from "../utils/generate.token.ts";
 import { createHttpError } from "../utils/http-error.ts";
 
+function extractAccessToken(req: Request): string | null {
+  const authHeader = req.headers.authorization;
+  if (authHeader) {
+    const parts = authHeader.trim().split(/\s+/);
+    if (parts.length !== 2 || !/^Bearer$/i.test(parts[0]!) || !parts[1]) {
+      throw createHttpError(
+        401,
+        "Token formati noto'g'ri. Bearer <token> ko'rinishida yuboring",
+      );
+    }
+    return parts[1];
+  }
+
+  const cookieToken = req.cookies?.access_token;
+  if (typeof cookieToken === "string" && cookieToken.trim().length > 0) {
+    return cookieToken.trim();
+  }
+
+  return null;
+}
+
 /**
- * Verifies the Bearer JWT access token, loads the active employee from the database,
- * and attaches the authenticated user context to `req.user`.
+ * Verifies the JWT access token from Authorization Bearer header or `access_token` cookie,
+ * loads the active employee from the database, and attaches auth context to the request.
  */
 export const authMiddleware = async (
   req: Request,
@@ -15,26 +36,15 @@ export const authMiddleware = async (
   next: NextFunction,
 ): Promise<void> => {
   try {
-    const authHeader = req.headers.authorization;
-    if (!authHeader) {
+    const token = extractAccessToken(req);
+    if (!token) {
       next(createHttpError(401, "Avtorizatsiya tokeni taqdim etilmagan"));
-      return;
-    }
-
-    const parts = authHeader.trim().split(/\s+/);
-    if (parts.length !== 2 || !/^Bearer$/i.test(parts[0]!) || !parts[1]) {
-      next(
-        createHttpError(
-          401,
-          "Token formati noto'g'ri. Bearer <token> ko'rinishida yuboring",
-        ),
-      );
       return;
     }
 
     let payload: ITokenPayload;
     try {
-      payload = verifyAccessToken(parts[1]);
+      payload = verifyAccessToken(token);
     } catch (error) {
       if (error instanceof jwt.TokenExpiredError) {
         next(createHttpError(401, "Token muddati tugagan"));
@@ -77,14 +87,24 @@ export const authMiddleware = async (
       return;
     }
 
+    const role = employee.role as EmployeeRole;
     req.user = {
       id: employee.id,
       username: employee.username,
-      role: employee.role as EmployeeRole,
+      role,
     };
+    req.userRole = role;
 
     next();
   } catch (error) {
+    if (
+      typeof error === "object" &&
+      error !== null &&
+      "status_code" in error
+    ) {
+      next(error);
+      return;
+    }
     console.error("[AuthMiddleware Error]:", error);
     next(createHttpError(500, "Serverda ichki xatolik yuz berdi"));
   }
