@@ -4,12 +4,22 @@ import { db } from "../prisma/db.ts";
 import { generateUsername } from "../utils/generate.username.ts";
 import { generatePassword } from "../utils/generate.password.ts";
 import { generateTokens } from "../utils/generate.token.ts";
+import { EskizService } from "./eskiz.service.ts";
+import { MailService } from "./mail.service.ts";
+import eskizProvierConfig from "../config/eskiz.sms.ts";
+import mailConfig from "../config/mail.ts";
 
 export class AuthEmployeesService {
+  private readonly eskizService = new EskizService();
+  private readonly mailService = new MailService();
+
   async registerService(data: IEmployee) {
-    if (data.email) {
+    const normalizedEmail =
+      typeof data.email === "string" ? data.email.trim() || null : data.email;
+
+    if (normalizedEmail) {
       const existingByEmail = await db.orm.public.Employee.where({
-        email: data.email,
+        email: normalizedEmail,
       }).first();
 
       if (existingByEmail) {
@@ -23,6 +33,20 @@ export class AuthEmployeesService {
       }
     }
 
+    if (
+      !data.phone_number ||
+      typeof data.phone_number !== "string" ||
+      !data.phone_number.trim()
+    ) {
+      throw {
+        status: false,
+        status_code: 400,
+        error: {
+          message: "phone_number kiritilishi shart",
+        },
+      };
+    }
+
     let username = generateUsername();
     while (await db.orm.public.Employee.where({ username }).first()) {
       username = generateUsername();
@@ -30,15 +54,59 @@ export class AuthEmployeesService {
 
     const password = generatePassword();
     const hashedPassword = await bcrypt.hash(password, 12);
-    console.log(username, password);
     const payload = {
       ...data,
+      email: normalizedEmail,
+      phone_number: data.phone_number.trim(),
       username,
       password: hashedPassword,
     };
 
     try {
       const created = await db.orm.public.Employee.create(payload);
+      if (created.id) {
+        const message = eskizProvierConfig.message(username, password);
+        const notificationTasks: Array<{
+          channel: string;
+          promise: Promise<unknown>;
+        }> = [
+          {
+            channel: "SMS",
+            promise: this.eskizService.sendSms({
+              from: eskizProvierConfig.from,
+              message,
+              mobile_phone: payload.phone_number,
+            }),
+          },
+        ];
+
+        if (normalizedEmail) {
+          notificationTasks.push({
+            channel: "Email",
+            promise: this.mailService.sendMail({
+              to: normalizedEmail,
+              subject: mailConfig.subject,
+              text: message,
+              html: mailConfig.html(username, password),
+            }),
+          });
+        }
+
+        const results = await Promise.allSettled(
+          notificationTasks.map((task) => task.promise),
+        );
+
+        results.forEach((result, index) => {
+          if (result.status === "rejected") {
+            const channel = notificationTasks[index]!.channel;
+            const reason =
+              result.reason instanceof Error
+                ? result.reason.message
+                : String(result.reason);
+            console.error(`${channel} yuborishda xatolik: ${reason}`);
+          }
+        });
+      }
       return created.id;
     } catch (error) {
       console.error("Employee create error:", error);

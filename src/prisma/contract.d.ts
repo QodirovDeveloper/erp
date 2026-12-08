@@ -23,7 +23,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'d69313980aacb36e2a33d4bc4543dc51a1a7e24e2f0176e79d442405cae9782c'>;
+  StorageHashBase<'82813af78926b3a7fdfd7c1cfa381f844e32785a39306e312d3134db62e69142'>;
 export type ExecutionHash =
   ExecutionHashBase<'9afa6d8625f814fd112ab490a8f0a259fcb4f6ef7539fc682a4855aa5f0807fb'>;
 export type ProfileHash =
@@ -335,6 +335,7 @@ export namespace Models {
     lastLoginAt: FieldOutputTypes['public']['Employee']['lastLoginAt'];
     password: FieldOutputTypes['public']['Employee']['password'];
     percentageRate: FieldOutputTypes['public']['Employee']['percentageRate'];
+    phone_number: FieldOutputTypes['public']['Employee']['phone_number'];
     position: FieldOutputTypes['public']['Employee']['position'];
     role: FieldOutputTypes['public']['Employee']['role'];
     salaryType: FieldOutputTypes['public']['Employee']['salaryType'];
@@ -571,6 +572,13 @@ type ContractBase = Omit<
                     readonly value: DefaultLiteralValue<'pg/numeric@1', '0.00'>;
                   };
                   readonly typeParams: { readonly precision: 5; readonly scale: 2 };
+                  readonly many: false;
+                };
+                readonly phone_number: {
+                  readonly dataType: 'pg/varchar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly length: 30 };
                   readonly many: false;
                 };
                 readonly position: {
@@ -941,6 +949,14 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 5; readonly scale: 2 };
                 };
               };
+              readonly phone_number: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly typeParams: { readonly length: 30 };
+                };
+              };
               readonly position: {
                 readonly nullable: false;
                 readonly type: {
@@ -1015,6 +1031,7 @@ type ContractBase = Omit<
                 readonly lastLoginAt: { readonly column: 'last_login_at' };
                 readonly password: { readonly column: 'password' };
                 readonly percentageRate: { readonly column: 'percentage_rate' };
+                readonly phone_number: { readonly column: 'phone_number' };
                 readonly position: { readonly column: 'position' };
                 readonly role: { readonly column: 'role' };
                 readonly salaryType: { readonly column: 'salary_type' };

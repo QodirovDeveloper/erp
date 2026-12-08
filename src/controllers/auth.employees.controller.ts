@@ -27,9 +27,13 @@ export class AuthEmployeesController {
       const response = await this.authEmployessService.loginService(body);
       res.cookie("access_token", response.accessToken, accessCookieOptions);
       res.cookie("refresh_token", response.refreshToken, refreshCookieOptions);
-      res
-        .status(200)
-        .json({ status: true, message: "success", data: response });
+      res.status(200).json({
+        status: true,
+        message: "success",
+        data: {
+          message: "success",
+        },
+      });
     } catch (error) {
       next(error);
     }

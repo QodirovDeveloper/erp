@@ -5,6 +5,7 @@ import { db } from "../prisma/db.ts";
 export async function seedSuperAdmin() {
   const username = process.env["SUPERADMINLOGIN"];
   const rawPassword = process.env["SUPERADMINPASSWORD"];
+  const rawPhone = process.env["SUPERADMINPHONE"] || "+998900000000";
 
   if (!username || !rawPassword) {
     throw new Error(
@@ -15,6 +16,11 @@ export async function seedSuperAdmin() {
   const existing = await db.orm.public.Employee.where({ username }).first();
 
   if (existing) {
+    if (!existing.phone_number && rawPhone) {
+      await db.orm.public.Employee.where({ id: existing.id }).update({
+        phone_number: rawPhone,
+      });
+    }
     console.log(
       `SuperAdmin allaqachon mavjud (id: ${existing.id}, username: ${existing.username})`,
     );
@@ -27,6 +33,7 @@ export async function seedSuperAdmin() {
     fullName: "Super Admin",
     username,
     password: hashedPassword,
+    phone_number: rawPhone,
     role: "SUPER_ADMIN",
     position: "Super Admin",
     status: "ACTIVE",

@@ -1,3 +1,4 @@
+import "./config/env.ts";
 import express from "express";
 import type { Request, Response, NextFunction } from "express";
 import { Routes } from "./routes/index.ts";
@@ -12,12 +13,12 @@ const PORT = process.env.PORT ? Number(process.env.PORT) : 3000;
 app.use(cookieParser());
 app.use(
   cors({
-    origin: "http://localhost:5432",
+    origin: "http://localhost:4000",
     credentials: true,
   }),
 );
 app.use(express.json());
-app.use("/api", Routes());
+app.use("/api/v1", Routes());
 
 app.use(
   (

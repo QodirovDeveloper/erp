@@ -47,6 +47,7 @@ model Employee {
   avatarUrl      String?                       @map("avatar_url")
   role           Varchar(30)                   
   position       Varchar(100)
+  phone_number   Varchar(30)
   specialization Varchar(150)?
   bio            String?
   hireDate       Date                          @default(sql`CURRENT_DATE`) @map("hire_date")

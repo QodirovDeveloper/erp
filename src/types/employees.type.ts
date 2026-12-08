@@ -24,6 +24,7 @@ export interface IEmployee {
   email?: string | null;
   avatarUrl?: string | null;
   role: EmployeeRole;
+  phone_number: string;
   position: string;
   specialization: string | null;
   bio?: string | null;

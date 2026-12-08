@@ -264,6 +264,16 @@
                   }
                 }
               },
+              "phone_number": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sql/varchar@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "length": 30
+                  }
+                }
+              },
               "position": {
                 "nullable": false,
                 "type": {
@@ -373,6 +383,9 @@
                 },
                 "percentageRate": {
                   "column": "percentage_rate"
+                },
+                "phone_number": {
+                  "column": "phone_number"
                 },
                 "position": {
                   "column": "position"
@@ -822,6 +835,14 @@
                     "scale": 2
                   }
                 },
+                "phone_number": {
+                  "codecId": "sql/varchar@1",
+                  "dataType": "pg/varchar",
+                  "nullable": false,
+                  "typeParams": {
+                    "length": 30
+                  }
+                },
                 "position": {
                   "codecId": "sql/varchar@1",
                   "dataType": "pg/varchar",
@@ -1058,7 +1079,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "d69313980aacb36e2a33d4bc4543dc51a1a7e24e2f0176e79d442405cae9782c"
+    "storageHash": "82813af78926b3a7fdfd7c1cfa381f844e32785a39306e312d3134db62e69142"
   },
   "execution": {
     "executionHash": "9afa6d8625f814fd112ab490a8f0a259fcb4f6ef7539fc682a4855aa5f0807fb",
