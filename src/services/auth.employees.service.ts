@@ -1,3 +1,5 @@
+import type { CreateInput } from "@prisma/orm-postgres/orm-client";
+import type { Contract } from "../prisma/contract.d.ts";
 import type { IEmployee } from "../types/employees.type.ts";
 import bcrypt from "bcrypt";
 import { db } from "../prisma/db.ts";
@@ -9,13 +11,37 @@ import { MailService } from "./mail.service.ts";
 import eskizProvierConfig from "../config/eskiz.sms.ts";
 import mailConfig from "../config/mail.ts";
 
+type EmployeeCreateInput = CreateInput<Contract, "Employee">;
+
+function optionalTrimmed(value: unknown): string | null | undefined {
+  if (value === undefined) return undefined;
+  if (value === null) return null;
+  if (typeof value !== "string") return undefined;
+  const trimmed = value.trim();
+  return trimmed ? trimmed : null;
+}
+
+function optionalDecimal(value: unknown): string | undefined {
+  if (value === undefined || value === null) return undefined;
+  const str = String(value).trim();
+  if (!str) return undefined;
+  const num = Number(str);
+  if (!Number.isFinite(num)) {
+    throw {
+      status: false,
+      status_code: 400,
+      error: { message: "Sonli maydon qiymati noto'g'ri" },
+    };
+  }
+  return num.toFixed(2);
+}
+
 export class AuthEmployeesService {
   private readonly eskizService = new EskizService();
   private readonly mailService = new MailService();
 
   async registerService(data: IEmployee) {
-    const normalizedEmail =
-      typeof data.email === "string" ? data.email.trim() || null : data.email;
+    const normalizedEmail = optionalTrimmed(data?.email) ?? null;
 
     if (normalizedEmail) {
       const existingByEmail = await db.orm.public.Employee.where({
@@ -34,7 +60,7 @@ export class AuthEmployeesService {
     }
 
     if (
-      !data.phone_number ||
+      !data?.phone_number ||
       typeof data.phone_number !== "string" ||
       !data.phone_number.trim()
     ) {
@@ -47,6 +73,34 @@ export class AuthEmployeesService {
       };
     }
 
+    if (
+      !data?.fullName ||
+      typeof data.fullName !== "string" ||
+      !data.fullName.trim()
+    ) {
+      throw {
+        status: false,
+        status_code: 400,
+        error: {
+          message: "fullName kiritilishi shart",
+        },
+      };
+    }
+
+    if (
+      !data?.position ||
+      typeof data.position !== "string" ||
+      !data.position.trim()
+    ) {
+      throw {
+        status: false,
+        status_code: 400,
+        error: {
+          message: "position kiritilishi shart",
+        },
+      };
+    }
+
     let username = generateUsername();
     while (await db.orm.public.Employee.where({ username }).first()) {
       username = generateUsername();
@@ -54,13 +108,39 @@ export class AuthEmployeesService {
 
     const password = generatePassword();
     const hashedPassword = await bcrypt.hash(password, 12);
-    const payload = {
-      ...data,
-      email: normalizedEmail,
-      phone_number: data.phone_number.trim(),
+
+    const payload: EmployeeCreateInput = {
+      fullName: data.fullName.trim(),
       username,
+      email: normalizedEmail,
       password: hashedPassword,
+      avatarUrl: optionalTrimmed(data.avatarUrl) ?? null,
+      role: data.role,
+      position: data.position.trim(),
+      phone_number: data.phone_number.trim(),
+      specialization: optionalTrimmed(data.specialization) ?? null,
+      bio: optionalTrimmed(data.bio) ?? null,
     };
+
+    const hireDate = optionalTrimmed(data.hireDate);
+    if (hireDate) {
+      payload.hireDate = hireDate;
+    }
+
+    const salaryType = optionalTrimmed(data.salaryType);
+    if (salaryType) {
+      payload.salaryType = salaryType;
+    }
+
+    const baseSalary = optionalDecimal(data.baseSalary);
+    if (baseSalary !== undefined) {
+      payload.baseSalary = baseSalary;
+    }
+
+    const percentageRate = optionalDecimal(data.percentageRate);
+    if (percentageRate !== undefined) {
+      payload.percentageRate = percentageRate;
+    }
 
     try {
       const created = await db.orm.public.Employee.create(payload);

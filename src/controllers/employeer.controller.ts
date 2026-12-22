@@ -7,7 +7,7 @@ export class EmployeerController {
 
   async getAll(req: Request, res: Response, next: NextFunction) {
     try {
-      const response = await this.employeerService.getAllService();
+      const response = await this.employeerService.getAllService(req.query);
       res
         .status(200)
         .json({ status: true, message: "success", data: response });
@@ -61,7 +61,10 @@ export class EmployeerController {
   async delete(req: Request, res: Response, next: NextFunction) {
     try {
       const id = String(req.params.id);
-      const response = await this.employeerService.deleteService(id);
+      const response = await this.employeerService.deleteService(
+        id,
+        req.user?.id,
+      );
       res
         .status(200)
         .json({ status: true, message: "success", data: response });

@@ -2,6 +2,7 @@ import "./config/env.ts";
 import express from "express";
 import type { Request, Response, NextFunction } from "express";
 import { Routes } from "./routes/index.ts";
+import compression from "compression";
 import cors from "cors";
 import type { IERROR } from "./types/error.type.ts";
 import { seedSuperAdmin } from "./seeds/employee.seeds.ts";
@@ -10,10 +11,11 @@ import cookieParser from "cookie-parser";
 const app = express();
 const PORT = process.env.PORT ? Number(process.env.PORT) : 3000;
 
+app.use(compression({ filter: shouldCompress }));
 app.use(cookieParser());
 app.use(
   cors({
-    origin: "http://localhost:4000",
+    origin: ["http://localhost:4000", "http://localhost:5173"],
     credentials: true,
   }),
 );
@@ -59,6 +61,14 @@ app.use(
     return res.status(statusCode).json(body);
   },
 );
+
+function shouldCompress(req: Request, res: Response) {
+  if (req.headers["x-no-compression"]) {
+    return false;
+  }
+
+  return compression.filter(req, res);
+}
 
 async function bootstrap() {
   await seedSuperAdmin();
